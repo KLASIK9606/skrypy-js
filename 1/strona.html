@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>strona</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+
+<body>
+    <h1>rezerwacja</h1>
+    <p> Wprowadź dane do rezerwacji</p>
+    <p> Imię: <input type="text" name="imie" id="imie"></p> <div id="blad_imie" class="blad"></div>
+    <p> Nazwisko: <input type="text" name="nazwisko" id="nazwisko"></p> <div id="blad_nazwisko" class="blad"></div>
+    <p> adres emial: <input type="email" name="email" id="email"></p> <div id="blad_email" class="blad"></div>
+    <p> wiek: <input type="number" name="wiek" id="wiek"></p> <div id="blad_wiek" class="blad"></div>
+    <p>hasło: <input type="password" name="haslo" id="haslo"></p> <div id="blad_haslo" class="blad"></div>
+    <p>powtórz hasło: <input type="password" name="powtorz_haslo" id="powtorz_haslo"></p> <div id="blad_powtorz_haslo" class="blad"></div>
+    <button type="submit" id="przycisk" disabled>Wyślij</button>
+    <div id="wynik"></div>
+
+    <script src="funkcje.js">
+</script>
+</body>
+</html>
