@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+    <h1 id="mebel"> dodaj mebel</h1>
+	<input type="text" id="nazwa" placeholder="Nazwa mebla">
+	<input type="text" id="plik" placeholder="Nazwa pliku">
+	<input type="number" id="kategoria" placeholder="Kategoria">
+	<p>czy nowy</p><input type="checkbox" id="nowy">
+	<input type="text" id="styl" placeholder="Styl">
+	<input type="number" id="cena" placeholder="Cena">
+	<input type="text" id="opis" placeholder="Opis">
+	<button id="dodaj">dodaj mebel</button>
+
+	<button id="zobacz">zobacz meble</button>
+    <div id="wynik">Tutaj pojawi się odpowiedź...</div>
+    <script>
+        const btn = document.getElementById('zobacz');
+        const box = document.getElementById('wynik');
+
+        btn.addEventListener('click', () => {
+            fetch('/name')
+                .then(odpowiedz => odpowiedz.text())
+                .then(tekst => {
+                    box.innerText = tekst;
+                });
+        });
+    </script>
+</body>
+</html>

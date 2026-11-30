@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+    <h1 id="mebel">Meblolandia</h1>
+    <input type="text" id="nazwa" placeholder="Nazwa mebla">
+    <input type="text" id="plik" placeholder="Nazwa pliku">
+    <input type="number" id="kategoria" placeholder="Kategoria">
+    <p>czy nowy <input type="checkbox" id="nowy"></p>
+    <input type="text" id="styl" placeholder="Styl">
+    <input type="number" id="cena" placeholder="Cena">
+    <input type="text" id="opis" placeholder="Opis">
+    
+    <button id="dodaj">dodaj mebel</button>
+    <button id="wyczysc">wyczyść</button>
+    <button id="zobacz">zobacz meble</button>
+    <div id="wynik">Tutaj pojawi się odpowiedź...</div>
+
+    <script>
+        const box = document.getElementById('wynik');
+
+       
+        document.getElementById('dodaj').addEventListener('click', () => {
+            const paczka = {
+                nazwa: document.getElementById('nazwa').value,
+                plik: document.getElementById('plik').value,
+                kategoria: document.getElementById('kategoria').value || 0,
+                czyNowy: document.getElementById('nowy').checked ? 1 : 0,
+                styl: document.getElementById('styl').value,
+                cena: document.getElementById('cena').value || 0,
+                opis: document.getElementById('opis').value
+            };
+
+            fetch('/dodaj', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(paczka)
+            })
+            .then(res => res.text())
+            .then(tekst => {
+                box.innerText = tekst;
+            });
+        });
+
+        
+        document.getElementById('zobacz').addEventListener('click', () => {
+            fetch('/meble')
+            .then(res => res.json())
+            .then(dane => {
+                box.innerText = JSON.stringify(dane, null, 2);
+            });
+        });
+
+        
+        document.getElementById('wyczysc').addEventListener('click', () => {
+            box.innerText = '';
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+    <button id="przycisk">Pobierz imię</button>
+    <div id="wynik">Tutaj pojawi się odpowiedź...</div>
+    <button id="przycisk2">Pobierz nazwisko</button>
+    <div id="wynik2">Tutaj pojawi się odpowiedź...</div>
+    <button id="przycisk3">Pobierz adres</button>
+    <div id="wynik3">Tutaj pojawi się odpowiedź...</div>
+
+    <script>
+        const btn = document.getElementById('przycisk');
+        const box = document.getElementById('wynik');
+
+        btn.addEventListener('click', () => {
+            fetch('/name')
+                .then(odpowiedz => odpowiedz.text())
+                .then(tekst => {
+                    box.innerText = tekst;
+                });
+        });
+
+        const btn2 = document.getElementById('przycisk2');
+        const box2 = document.getElementById('wynik2');
+        btn2.addEventListener('click', () => {
+            fetch('/surname')
+                .then(odpowiedz => odpowiedz.text())
+                .then(tekst => {
+                    box2.innerText = tekst;
+                });
+        });
+
+        const btn3 = document.getElementById('przycisk3');
+        const box3 = document.getElementById('wynik3');
+        btn3.addEventListener('click', () => {
+            fetch('/address')
+                .then(odpowiedz => odpowiedz.text())
+                .then(tekst => {
+                    box3.innerText = tekst;
+                });
+        });
+    </script>
+</body>
+</html>
