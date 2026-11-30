@@ -1,44 +1,49 @@
 <!DOCTYPE html>
-<html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Moja Aplikacja</title>
+</head>
 <body>
 
     <button id="przycisk">Pobierz dane o systemie</button>
-    <div id="wynik">Tutaj pojawi się odpowiedź...</div>
+    <pre id="wynik">Tutaj pojawi się odpowiedź...</pre>
+
     <button id="przycisk2">Pobierz dane o interfejsie sieciowym</button>
-    <div id="wynik2">Tutaj pojawi się odpowiedź...</div>
-    <button id="przycisk3">Pobierz adres</button>
-    <div id="wynik3">Tutaj pojawi się odpowiedź...</div>
+    <pre id="wynik2">Tutaj pojawi się odpowiedź...</pre>
+
+    <button id="przycisk3">Pobierz informacje o katalogu</button>
+    <pre id="wynik3">Tutaj pojawi się odpowiedź...</pre>
 
     <script>
-        const btn = document.getElementById('przycisk');
-        const box = document.getElementById('wynik');
+        function pobierzDane(url, elementDocelowy) {
+            elementDocelowy.innerText = 'Ładowanie...';
 
-        btn.addEventListener('click', () => {
-            fetch('/name')
-                .then(odpowiedz => odpowiedz.text())
-                .then(tekst => {
-                    box.innerText = tekst;
+            fetch(url)
+                .then(odpowiedz => {
+                    if (!odpowiedz.ok) {
+                        throw new Error(`Błąd serwera: ${odpowiedz.status} ${odpowiedz.statusText}`);
+                    }
+                    return odpowiedz.json();
+                })
+                .then(dane => {
+                    elementDocelowy.innerText = JSON.stringify(dane, null, 2);
+                })
+                .catch(blad => {
+                    elementDocelowy.innerText = `Nie udało się pobrać danych: ${blad.message}`;
                 });
+        }
+
+        document.getElementById('przycisk').addEventListener('click', () => {
+            pobierzDane('/api/system-info', document.getElementById('wynik'));
         });
 
-        const btn2 = document.getElementById('przycisk2');
-        const box2 = document.getElementById('wynik2');
-        btn2.addEventListener('click', () => {
-            fetch('/surname')
-                .then(odpowiedz => odpowiedz.text())
-                .then(tekst => {
-                    box2.innerText = tekst;
-                });
+        document.getElementById('przycisk2').addEventListener('click', () => {
+            pobierzDane('/api/network-stats', document.getElementById('wynik2'));
         });
 
-        const btn3 = document.getElementById('przycisk3');
-        const box3 = document.getElementById('wynik3');
-        btn3.addEventListener('click', () => {
-            fetch('/address')
-                .then(odpowiedz => odpowiedz.text())
-                .then(tekst => {
-                    box3.innerText = tekst;
-                });
+        document.getElementById('przycisk3').addEventListener('click', () => {
+            pobierzDane('/api/catalog', document.getElementById('wynik3'));
         });
     </script>
 </body>
