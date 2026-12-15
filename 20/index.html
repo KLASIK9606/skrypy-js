@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Moja Aplikacja</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+    /* Stała wysokość okna wiadomości z przewijaniem */
+    .chat-body {
+      height: 350px;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+    <input type="email" id="email" placeholder="Wpisz email" class="form-control p-2 mb-2 my-3">
+    <input type="password" id="haslo" placeholder="Wpisz hasło" class="form-control p-2 mb-2 my-3">
+    <p class="mb-0" id="status">Nie zalogowany</p>
+    <p id="dane"></p>
+    <p id="token"></p>
+    <button id="sendButton" class="btn btn-primary">Zaloguj</button>
+    <input type="title" id="title" placeholder="Wpisz tytuł" class="form-control p-2 mb-2 my-3">
+    <input type="description" id="description" placeholder="Wpisz opis" class="form-control p-2 mb-2 my-3">
+    <button id="createTicketButton" class="btn btn-success">Utwórz zgłoszenie</button>
+    <h5>rejestracja</h5>
+    <input type="email" id="emailReg" placeholder="Wpisz email" class="form-control p-2 mb-2 my-3">
+    <input type="password" id="hasloReg" placeholder="Wpisz hasło" class="form-control p-2 mb-2 my-3">
+    <button id="registerButton" class="btn btn-secondary">Zarejestruj </button>
+
+    <script>
+        const titleInput = document.getElementById('title');
+        const descriptionInput = document.getElementById('description');
+        const createTicketButton = document.getElementById('createTicketButton');
+        createTicketButton.addEventListener('click', async () => {
+            const token = document.getElementById('token').textContent.replace('Token: ', '');
+            await fetch('/api/tickets', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    title: titleInput.value,
+                    description: descriptionInput.value
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.message) {
+                    alert(data.message);
+                } else {
+                    alert('Nie udało się utworzyć zgłoszenia');
+                }
+            })
+            .catch(error => {
+                console.error('Błąd tworzenia zgłoszenia:', error);
+                alert('Błąd tworzenia zgłoszenia');
+            });
+        });
+        const registerButton = document.getElementById('registerButton');
+        const emailReg = document.getElementById('emailReg');
+        const passwordReg = document.getElementById('hasloReg');
+        registerButton.addEventListener('click', async () => {
+            await fetch('/api/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    email: emailReg.value,
+                    password: passwordReg.value
+                })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.message) {
+                        alert(data.message);
+                    } else {
+                        alert('Rejestracja nie powiodła się');
+                    }
+                })
+                .catch(error => {
+                    console.error('Błąd rejestracji:', error);
+                    alert('Błąd rejestracji');
+                });
+        });
+        const email = document.getElementById('email');
+        const password = document.getElementById('haslo');
+        const sendButton = document.getElementById('sendButton');
+        const status = document.getElementById('status');
+        const token = document.getElementById('token'); // Placeholder for the token
+        const dane = document.getElementById('dane');
+        sendButton.addEventListener('click', async () => {
+            await fetch('/api/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    email: email.value,
+                    password: password.value
+                })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.token) {
+                        status.textContent = 'Zalogowany';
+                        token.textContent = `Token: ${data.token}`;
+                        fetch('/api/tickets', {
+                             headers: {
+                             'Authorization': `Bearer ${data.token}`
+                                        }
+                                        })
+                            .then(response => response.json())
+                            .then(tickets => {
+                                dane.textContent = `Dane: ${JSON.stringify(tickets)}`;
+                            })
+                            .catch(error => {
+                                console.error('Błąd pobierania danych:', error);
+                                dane.textContent = 'Błąd pobierania danych';
+                            });
+                    } else {
+                        status.textContent = 'Nie zalogowany';
+                        token.textContent = '';
+                        dane.textContent = '';
+                    }
+                })
+                .catch(error => {
+                    console.error('Błąd logowania:', error);
+                    status.textContent = 'Błąd logowania';
+                });
+            });
+        
+    </script>
+</body>
+</html>

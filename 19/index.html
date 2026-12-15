@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Moja Aplikacja</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+    /* Stała wysokość okna wiadomości z przewijaniem */
+    .chat-body {
+      height: 350px;
+      overflow-y: auto;
+    }
+    /* Maksymalna szerokość pojedynczego dymka */
+    .chat-bubble {
+      max-width: 75%;
+    }
+  </style>
+</head>
+<body>
+    <div class="p-4 mb-3 bg-light border rounded shadow-sm">
+        <h5>CHAT DZIPITI, MAKE ME MILIONER</h5>
+        <p class="mb-0" id="status"></p>
+         <p class="mb-0 chat-body bg-info rounded" id="rozmowa"></p>
+    </div>
+    <input type="text" id="wiadomosc" placeholder="Wpisz wiadomość"
+     maxlength="500" class="form-control p-2 mb-2 my-3">
+    <button id="sendButton" class="btn btn-primary">Wyślij</button>
+
+    <script>
+          // Połączenie z serwerem WebSocket.
+        const socket = new WebSocket('ws://localhost:3000');
+
+        socket.onopen = () => {
+            status.textContent = 'Połączono z serwerem';
+            sendButton.disabled = false;
+        };
+
+        const status = document.getElementById('status');
+        const messageInput = document.getElementById('wiadomosc');
+        const sendButton = document.getElementById('sendButton');
+        const chat = document.getElementById('rozmowa');
+
+        // Serwer wysyła tekst, .
+        socket.onmessage = (event) => {
+            const message = document.createElement('p');
+            message.textContent = event.data;
+            chat.appendChild(message);
+            chat.scrollTop = chat.scrollHeight;
+        };
+
+        socket.onclose = () => {
+            status.textContent = 'Rozłączono z serwerem';
+            sendButton.disabled = true;
+        };
+
+        socket.onerror = () => {
+            status.textContent = 'Błąd połączenia z serwerem';
+        };
+
+        sendButton.addEventListener('click', () => {
+            const message = messageInput.value.trim();
+            if (message && socket.readyState === WebSocket.OPEN) {
+                socket.send(message);
+                messageInput.value = '';
+                messageInput.focus();
+            }
+        });
+
+        // Enter też wysyła wiadomość.
+        messageInput.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') sendButton.click();
+        });
+
+    </script>
+</body>
+</html>

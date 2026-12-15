@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Moja Aplikacja</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+    /* Stała wysokość okna wiadomości z przewijaniem */
+    .chat-body {
+      height: 350px;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+    <input type="email" id="email" placeholder="Wpisz email" class="form-control p-2 mb-2 my-3">
+    <input type="password" id="haslo" placeholder="Wpisz hasło" class="form-control p-2 mb-2 my-3">
+    <p class="mb-0" id="status">Nie zalogowany</p>
+    <p id="dane"></p>
+    <p id="token"></p>
+    <button id="sendButton" class="btn btn-primary">Zaloguj</button>
+    <form id="registerForm">
+      <h5>rejestracja</h5>
+      <input type="text" id="usernameReg" placeholder="wpisz username" class="form-control p-2 mb-2 my-3">
+      <input type="email" id="emailReg" placeholder="Wpisz email" class="form-control p-2 mb-2 my-3">
+      <input type="password" id="hasloReg" placeholder="Wpisz hasło" class="form-control p-2 mb-2 my-3">
+      <button id="registerButton" type="submit" class="btn btn-secondary">Zarejestruj</button>
+      <p id="statusMessage"></p>
+      <button id="api1" class="btn btn-info">Test API</button>
+      <button id="api2" class="btn btn-info">Test API 2</button>
+    </form>
+
+    <script>
+const api1Button = document.getElementById('api1');
+api1Button.addEventListener('click', async () => {
+  try {
+    const response = await fetch('/api/test1');
+    const data = await response.json();
+    alert(`API 1 Response: ${JSON.stringify(data)}`);
+  } catch (error) {
+    console.error('Error calling API 1:', error);
+    alert('Error calling API 1');
+  }});
+api2Button.addEventListener('click', async () => {
+  try {
+    const response = await fetch('/api/test2');
+    const data = await response.json();
+    alert(`API 2 Response: ${JSON.stringify(data)}`);
+  } catch (error) {
+    console.error('Error calling API 2:', error);
+    alert('Error calling API 2');
+  }
+});
+
+ const registerForm = document.getElementById('registerForm');
+const registerButton = document.getElementById('registerButton');
+const statusMessage = document.getElementById('statusMessage');
+
+registerForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+
+  const username = document.getElementById('usernameReg').value.trim();
+  const email = document.getElementById('emailReg').value.trim();
+  const password = document.getElementById('hasloReg').value;
+
+  registerButton.disabled = true;
+  statusMessage.textContent = 'Przetwarzanie...';
+  statusMessage.className = 'mt-2 text-muted';
+
+  try {
+    const response = await fetch('/api/register', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+    
+      body: JSON.stringify({ username, email, password })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Wystąpił błąd podczas rejestracji.');
+    }
+
+    statusMessage.className = 'mt-2 text-success';
+    statusMessage.textContent = data.message;
+    registerForm.reset();
+
+  } catch (error) {
+    statusMessage.className = 'mt-2 text-danger';
+    statusMessage.textContent = error.message;
+  } finally {
+    registerButton.disabled = false;
+  }
+});
+        const email = document.getElementById('email');
+        const password = document.getElementById('haslo');
+        const sendButton = document.getElementById('sendButton');
+        const status = document.getElementById('status');
+        const token = document.getElementById('token'); // Placeholder for the token
+        const dane = document.getElementById('dane');
+        sendButton.addEventListener('click', async () => {
+            await fetch('/api/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    email: email.value,
+                    password: password.value
+                })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.token) {
+                        status.textContent = 'Zalogowany';
+                        token.textContent = `Token: ${data.token}`;
+                        
+                    } else {
+                        status.textContent = 'Nie zalogowany';
+                        token.textContent = '';
+                        dane.textContent = '';
+                    }
+                })
+                .catch(error => {
+                    console.error('Błąd logowania:', error);
+                    status.textContent = 'Błąd logowania';
+                });
+            });
+    </script>
+</body>
+</html>
